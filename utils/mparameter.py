@@ -6,27 +6,18 @@ import torch
 from torch import nn
 
 
-def print_trainable_parameters(model: nn.Module):
-    # trainable_params = 0.0    # 可训练参数总数
-    # all_param = 0.0           # 模型所有参数总数
-
-    # for _, param in model.named_parameters():
-    #     num_params = param.numel()  # 获取当前参数的元素总数
-
-    #     # 兼容 DeepSpeed Zero 或其他库中可能存在的特殊属性
-    #     if num_params == 0 and hasattr(param, "ds_numel"):
-    #         num_params = param.ds_numel
-
-    #     all_param += num_params
-
-    #     # 只统计 requires_grad=True 的参数
-    #     if param.requires_grad:
-    #         trainable_params += num_params
-
+def print_trainable_parameters(model: nn.Module, logger=None):
     all_params = sum(p.numel() for p in model.parameters())
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 
-    print(f"trainable params: {trainable_params:,} || all params: {all_params:,} || trainable: {100 * (trainable_params / all_params):.4f}%")
+    msg = (f"trainable params: {trainable_params:,} || "
+           f"all params: {all_params:,} || "
+           f"trainable: {100 * (trainable_params / all_params):.4f}%")
+
+    if logger:
+        logger.info(msg)
+    else:
+        print(msg)
 
 
 def print_parameters_grad(model: nn.Module):
@@ -51,6 +42,11 @@ def make_print_shapes_hook(name):
     return hook
 
 
-def model_dtype_summary(model):
+def model_dtype_summary(model, logger=None):
     dtypes = set(param.dtype for param in model.parameters())
-    print(f"Model dtypes: {dtypes}")
+    msg = f"Model dtypes: {dtypes}"
+    if logger:
+        logger.info(msg)
+    else:
+        print(msg)
+
